@@ -1,0 +1,41 @@
+# XMARL-EV V2 — Requirements
+# Python 3.11+
+# Install with: pip install -r requirements.txt
+
+# ---- Core scientific computing ----
+numpy>=1.24.0
+pandas>=2.0.0
+scipy>=1.11.0
+
+# ---- Deep learning ----
+torch>=2.1.0
+
+# ---- Reinforcement learning ----
+gymnasium>=0.29.0
+
+# ---- Configuration ----
+pyyaml>=6.0
+
+# ---- Explainability ----
+shap>=0.44.0
+
+# ---- Visualization ----
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# ---- Experiment tracking ----
+tensorboard>=2.14.0
+
+# ---- Progress bars ----
+tqdm>=4.66.0
+
+# ---- Code quality ----
+black>=23.0.0
+
+# ---- Testing ----
+pytest>=7.4.0
+pytest-cov>=4.1.0
+
+# ---- Optional: Weights & Biases experiment tracking ----
+# Uncomment to enable:
+# wandb>=0.16.0

@@ -1,0 +1,75 @@
+# =============================================================================
+# reward_config.yaml — Reward System Configuration for XMARL-EV V2
+# =============================================================================
+# Maps directly to config.schemas.RewardConfig.
+#
+# CRITICAL ARCHITECTURE NOTE (V2 Core Fix):
+#   Weights are applied AFTER online normalisation (Welford's algorithm).
+#   This means:
+#     1. All components are first brought to approximately N(0, 1).
+#     2. THEN multiplied by their respective weights.
+#   Therefore, weights express PRIORITY not scale compensation.
+#   Tuning weights is now meaningful — unlike in V1 where raw scales dominated.
+#
+# Each component maps to config.schemas.RewardComponentConfig:
+#   weight:          Multiplied against the NORMALISED value. [float >= 0]
+#   enabled:         Set false to exclude component from reward (for ablation).
+#   clip_after_norm: Optional clip of normalised value to [-c, +c] before weight.
+# =============================================================================
+
+# --- Reward Components ---
+
+# Electricity purchase cost (negative reward)
+cost:
+  weight: 1.0
+  enabled: true
+  clip_after_norm: null   # No clip
+
+# Vehicle-to-Grid revenue from energy sold back to grid (positive reward)
+v2g:
+  weight: 1.0
+  enabled: true
+  clip_after_norm: null
+
+# PV self-consumption ratio — fraction of available solar energy used (positive)
+renewable:
+  weight: 1.0
+  enabled: true
+  clip_after_norm: null
+
+# Battery degradation cost in monetary terms (negative reward)
+# Weight is 2.0 by default because this was systematically ignored in V1.
+# The higher weight ensures the agent genuinely learns to protect battery health.
+degradation:
+  weight: 2.0
+  enabled: true
+  clip_after_norm: null
+
+# Penalty when station demand exceeds peak_demand_threshold_kw (negative)
+peak:
+  weight: 1.0
+  enabled: true
+  clip_after_norm: null
+
+# Penalty per timestep when an EV is connected but receives no charge or discharge
+waiting:
+  weight: 0.5
+  enabled: true
+  clip_after_norm: null
+
+# Bonus awarded when an EV departs with SOC >= min_soc_at_departure (positive)
+completion:
+  weight: 1.5
+  enabled: true
+  clip_after_norm: null
+
+
+# --- Normaliser Settings ---
+
+# Hard clip applied to all normalised components (guards against extreme outliers)
+normaliser_clip: 10.0
+
+# DiagnosticsLogger emits a WARNING when any single component contributes
+# more than this fraction of the total absolute reward signal.
+# Setting to 0.5 means "warn if any component > 50% of total".
+dominance_warning_threshold: 0.5

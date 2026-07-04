@@ -1,0 +1,60 @@
+# =============================================================================
+# agent_config.yaml — PPO Agent Configuration for XMARL-EV V2
+# =============================================================================
+# Maps directly to config.schemas.AgentConfig.
+# Defaults follow Schulman et al. (2017) PPO paper + SB3 best practices.
+# =============================================================================
+
+# Action space: "continuous" (Gaussian, recommended for PPO charging control)
+#               "discrete"   (Categorical, for ablation studies)
+action_space_type: "continuous"
+
+# Only used when action_space_type = "discrete"
+# 5 levels: fast-charge | slow-charge | idle | slow-discharge | fast-discharge
+n_discrete_actions: 5
+
+# Apply RunningMeanStd normalisation to observations before passing to networks
+normalise_observations: true
+
+
+# --- Policy Network (Actor) ---
+# Maps to: NetworkConfig
+policy_network:
+  hidden_dims: [256, 256]        # Two hidden layers of 256 units
+  activation: "tanh"             # Activation: tanh, relu, elu, gelu, leaky_relu
+  use_orthogonal_init: true      # Orthogonal init (empirically best for PPO)
+  use_layer_norm: false          # Optional LayerNorm between hidden layers
+
+  # Gaussian policy parameters (used when action_space_type = "continuous")
+  log_std_init: 0.0              # Initial log standard deviation
+  log_std_min: -4.0              # Min log std (prevents policy collapse)
+  log_std_max: 1.0               # Max log std (prevents overly noisy policy)
+
+
+# --- Value Network (Critic) ---
+# Maps to: NetworkConfig
+# Value network has the same architecture as policy by default.
+value_network:
+  hidden_dims: [256, 256]
+  activation: "tanh"
+  use_orthogonal_init: true
+  use_layer_norm: false
+  log_std_init: 0.0              # Not used for value network (scalar output)
+  log_std_min: -4.0
+  log_std_max: 1.0
+
+
+# --- PPO Hyperparameters ---
+# Maps to: PPOConfig
+ppo:
+  learning_rate: 3.0e-4          # Adam optimizer LR
+  gamma: 0.99                    # Discount factor γ
+  gae_lambda: 0.95               # GAE λ (bias–variance tradeoff)
+  clip_epsilon: 0.2              # PPO clipping parameter ε
+  value_loss_coef: 0.5           # Weight on the value function loss
+  entropy_coef: 0.01             # Entropy bonus (exploration)
+  max_grad_norm: 0.5             # Gradient clipping threshold
+  n_epochs: 10                   # Update epochs per rollout
+  batch_size: 64                 # Minibatch size per gradient step
+  rollout_steps: 2048            # Environment steps per rollout
+  lr_scheduler: null             # "linear", "cosine", or null

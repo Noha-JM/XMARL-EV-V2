@@ -1,0 +1,75 @@
+# =============================================================================
+# env_config.yaml — Environment Configuration for XMARL-EV V2
+# =============================================================================
+# Maps directly to config.schemas.EnvConfig.
+# All values have scientifically motivated defaults.
+# Override any field for ablation studies.
+# =============================================================================
+
+# --- EV Battery (NASA ARC Model) ---
+# Maps to: BatteryConfig
+battery:
+  # Physical properties
+  nominal_capacity_ah: 2.0       # NASA B0005 cell nominal capacity [Ah]
+  nominal_voltage: 3.6           # Nominal cell voltage [V]
+  max_soc: 1.0                   # Max state of charge [0, 1]
+  min_soc: 0.0                   # Min state of charge [0, 1]
+  initial_soh: 1.0               # Initial SOH at episode start (1.0 = new)
+  eol_soh_threshold: 0.8         # End-of-life threshold (industry standard: 80%)
+
+  # Economic
+  replacement_cost_usd_per_kwh: 150.0  # $/kWh battery replacement cost
+
+  # NASA Capacity-Fade Coefficients
+  # Q(k) = Q_nominal * (1 - alpha * k^beta)
+  # DO NOT modify without re-fitting to the NASA ARC dataset.
+  alpha: 0.00524                 # Capacity fade coefficient (re-fitted from B0005: SOH(168)≈0.78, SOH(100)≈0.85)
+  beta: 0.73                     # Capacity fade exponent  (fitted from B0005-B0018)
+
+  # Operational
+  max_cycles: 500                # Max cycles before EOL
+  temperature_celsius: 25.0      # Operating temperature (reserved for extensions)
+
+
+# --- Stationary Battery Energy Storage System (BESS) ---
+# Maps to: BESSConfig
+# The BESS is separate from the EV battery.  It is a grid-scale
+# stationary storage system at the charging station.
+bess:
+  capacity_kwh: 100.0            # Total usable capacity [kWh]
+  max_charge_power_kw: 50.0      # Max charge rate [kW]
+  max_discharge_power_kw: 50.0   # Max discharge rate [kW]
+  initial_soc: 0.5               # Initial SOC [0, 1]
+  min_soc: 0.1                   # Min allowed SOC (prevents deep discharge)
+  max_soc: 0.9                   # Max allowed SOC (prevents overcharge)
+  charge_efficiency: 0.95        # AC-to-DC charging efficiency
+  discharge_efficiency: 0.95     # DC-to-AC discharging efficiency
+
+
+# --- Charging Station ---
+# Maps to: ChargingStationConfig
+charging_station:
+  num_stations: 4                # EV charging ports (= MARL agents in Phase 8+)
+  max_charge_power_kw: 22.0      # Max charge power per port [kW] (AC Level-2)
+  max_discharge_power_kw: 11.0   # Max V2G discharge power per port [kW]
+  charging_efficiency: 0.95      # On-board charger efficiency
+  discharging_efficiency: 0.95   # V2G inverter efficiency
+  episode_length_hours: 24       # Simulated hours per episode (one full day)
+  timestep_minutes: 15           # Simulation timestep [min] (must divide 60)
+  min_soc_at_departure: 0.8      # EV satisfaction threshold
+
+
+# --- Observation Space ---
+# Maps to: ObservationConfig
+observation:
+  obs_clip_range: 10.0           # Clip normalised features to [-10, +10]
+  use_time_encoding: true        # Use sin/cos time encoding
+  include_pv_features: true      # Include PV generation in observation
+  include_bess_features: true    # Include BESS SOC in observation
+  include_degradation_features: true  # Include 6 degradation features (key for SHAP)
+
+
+# --- Grid / Station Level ---
+pv_peak_kw: 50.0                 # Installed PV capacity at the station [kW]
+peak_demand_threshold_kw: 100.0  # Grid peak penalty threshold [kW]
+seed: 42                         # Environment random seed

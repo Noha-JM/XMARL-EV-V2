@@ -1,0 +1,19 @@
+﻿# =============================================================================
+# paths_config.yaml - File System Paths for XMARL-EV V2
+# =============================================================================
+project_root: "."
+
+# --- Input Data (actual locations in this project) ---
+data_dir: "data"
+nasa_dir: "data/battery_data/5.+Battery+Data+Set/5. Battery Data Set"
+tariff_dir: "data/price_data/PJM Electricity Prices/PJM Electricity Prices/New folder"
+pv_dir: "data/pv_data/archive"
+ev_schedule_dir: "data/ev_data"
+
+# --- Outputs ---
+results_dir: "results"
+logs_dir: "results/logs"
+checkpoints_dir: "results/checkpoints"
+plots_dir: "results/plots"
+explainability_dir: "results/explainability"
+diagnostics_dir: "results/diagnostics"

@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+
+# Pytest
+.pytest_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Results
+results/
+
+# Archived checkpoints
+archive/
+
+# Models
+*.pt
+*.pth
+*.ckpt
+
+# Metrics
+*.csv
+
+# OS files
+.DS_Store
+Thumbs.db

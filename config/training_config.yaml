@@ -1,0 +1,32 @@
+# =============================================================================
+# training_config.yaml — Training Loop Configuration for XMARL-EV V2
+# =============================================================================
+# Maps directly to config.schemas.TrainingConfig.
+# Controls training duration, checkpointing, evaluation frequency, and logging.
+# =============================================================================
+
+# Total environment interaction budget
+total_timesteps: 1_000_000       # 1 million steps (standard for PPO continuous)
+
+# --- Evaluation ---
+eval_frequency: 10_000           # Evaluate every 10k steps
+n_eval_episodes: 10              # Average over 10 episodes per evaluation
+save_frequency: 50_000           # Save checkpoint every 50k steps
+
+# --- Logging ---
+log_frequency: 1_000             # Log training metrics every 1k steps
+
+# --- Reproducibility ---
+seed: 42                         # Master seed (controls all RNGs via SeedManager)
+
+# --- Hardware ---
+device: "auto"                   # "auto" (prefer GPU), "cpu", "cuda", "mps"
+
+# --- Experiment Tracking ---
+use_wandb: false                 # Set true to enable Weights & Biases logging
+project_name: "xmarl-ev-v2"     # W&B project name
+experiment_name: "ppo_baseline"  # Identifies this run (used in checkpoint dirs, logs)
+
+# --- Resume / Early Stopping ---
+resume_from: null                # Path to checkpoint dir to resume from (null = start fresh)
+early_stopping_patience: null    # Stop if no improvement for N evaluations (null = disabled)
